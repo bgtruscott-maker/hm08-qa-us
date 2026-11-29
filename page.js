@@ -12,13 +12,13 @@ module.exports = {
     // Buttons
     callATaxiButton: 'button=Call a taxi',
     supportiveButton: "//div[contains(@class,'tcard')][.//img[@alt='Supportive']]",
-    phoneNumberButton: '//div[starts-with(text(), "Phone number")]',
+    phoneNumberButton: '.np-button',
     nextButton: 'button=Next',
     confirmButton: 'button=Confirm',
     paymentMethodButton: '.pp-button.filled .pp-text',
     paymentMethodCloseButton: '.payment-picker .close-button',
     linkCardButton: 'button=Link',
-    addCardButton: '.pp-title',
+    addCardButton: '.pp-row.disabled',
     blanketSwitch: '.r-type-switch .slider',
     iceCreamPlusButton: '.r-type-counter .counter-plus',
     orderButton: '.smart-button',
@@ -27,24 +27,20 @@ module.exports = {
     orderModal: '.order.shown',
     driverArrivalInfo: '.order-header-title',
     carSearchTitle: '.order-header-title',
-    orderNumber: '.order-number .number',
-    
     // Functions
     fillAddresses: async function(from, to) {
         const fromField = await $(this.fromField);
         await fromField.setValue(from);
         const toField = await $(this.toField);
-        await toField.setValue(to);
-        const callATaxiButton = await $(this.callATaxiButton);
-        await callATaxiButton.waitForDisplayed();
-        await callATaxiButton.click();
+        await toField.setValue(to);        
     },
+
     fillPhoneNumber: async function(phoneNumber) {
         const phoneNumberButton = await $(this.phoneNumberButton);
         await phoneNumberButton.waitForDisplayed();
         await phoneNumberButton.click();
         const phoneNumberModal = await $(this.phoneNumberModal);
-        await phoneNumberModal.waitForDisplayed()
+        await phoneNumberModal.waitForDisplayed();
         const phoneNumberField = await $(this.phoneNumberField);
         await phoneNumberField.waitForDisplayed();
         await phoneNumberField.setValue(phoneNumber);
@@ -61,9 +57,9 @@ module.exports = {
         // collect all responses
         const requests = await browser.getRequests();
         // use first response
-        await expect(requests.length).toBe(1)
-        const code = await requests[0].response.body.code
-        await codeField.setValue(code)
-        await $(this.confirmButton).click()
+        await expect(requests.length).toBe(1);
+        const code = await requests[0].response.body.code;
+        await codeField.setValue(code);
+        await $(this.confirmButton).click();
     },
 };
