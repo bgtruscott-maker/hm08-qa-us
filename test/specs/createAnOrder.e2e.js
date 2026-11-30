@@ -1,7 +1,8 @@
 const page = require('../../page');
 const helper = require('../../helper');
 
-describe('Enter addresses', () => {  
+describe('Order a taxi', () => {
+
     it('should enter the From and To addresses', async () => {
         await browser.url('/');
         await page.fillAddresses('East 2nd Street, 601', '1300 1st St');
@@ -12,87 +13,92 @@ describe('Enter addresses', () => {
         const toFieldText = await toField.getValue();
         await expect(toFieldText).toBe('1300 1st St');
         });
-    });
 
-    
-describe('Selecting Supportive plan', () => {  
     it('should select the supportive plan', async () => {
-        const callATaxiButton = await $(page.callATaxiButton);
-        await callATaxiButton.waitForDisplayed();
-        await callATaxiButton.click();
+        await browser.url('/');
+        await page.prepareOrder();
         const supportiveButton = await $(page.supportiveButton);
-        await supportiveButton.waitForDisplayed();
-        await supportiveButton.click();
-        const supportiveButtonClass = await supportiveButton.getAttribute('class'); 
+        const supportiveButtonClass = await supportiveButton.getAttribute('class');
         await expect(supportiveButtonClass).toContain('active');
         });
-});
-       
-describe('Filling in the phone number', () => {  
+
     it('should fill in the phone number', async () => {
+        await browser.url('/');
+        await page.prepareOrder();
         const phoneNumber = helper.getPhoneNumber("+1");
         await page.submitPhoneNumber(phoneNumber);
         await expect(await helper.getElementByText(phoneNumber)).toBeExisting();
     });
-});
 
-describe('Adding a credit card', () => {  
     it('should add a credit card', async () => {
-        const paymentMethodButton  = await $(page.paymentMethodButton);
-        await paymentMethodButton.waitForDisplayed();
-        await paymentMethodButton.click();
-        const addCardButton = await $(page.addCardButton);
-        await addCardButton.waitForDisplayed();
-        await addCardButton.click();
-        const cardNumberField = await $(page.cardNumberField);
-        await cardNumberField.waitForDisplayed();
-        await cardNumberField.setValue('1234567812345678');
-        const cardCodeField = await $(page.cardCodeField);
-        await cardCodeField.waitForDisplayed();
-        await cardCodeField.setValue('357');
-        await browser.keys('Tab');
-        const linkCardButton = await $(page.linkCardButton);
-        await linkCardButton.waitForEnabled();
-        await linkCardButton.click();
-        const paymentMethodCloseButton = await $(page.paymentMethodCloseButton);
-        await paymentMethodCloseButton.waitForDisplayed();
-        await paymentMethodCloseButton.click();
+        await browser.url('/');
+        await page.prepareOrder();
+
+        const phoneNumber = helper.getPhoneNumber("+1");
+        await page.submitPhoneNumber(phoneNumber);
+        await expect(await helper.getElementByText(phoneNumber)).toBeExisting();
+
+        await page.addCreditCard();
     });
-});
 
-
-describe('Writing a driver message', () => {  
     it('should write a message for the driver', async () => {
+        await browser.url('/');
+        await page.prepareOrder();
+
+        const phoneNumber = helper.getPhoneNumber("+1");
+        await page.submitPhoneNumber(phoneNumber);
+
         const driverMessageField = await $(page.driverMessageField);
         await driverMessageField.waitForDisplayed();
         await driverMessageField.setValue('Please come on time.');
     });
-});
 
-describe('Ordering a blanket and handkerchiefs', () => {  
     it('should order a blanket and handkerchiefs', async () => {
-        const blanketSwitch = await $(page.blanketSwitch);
-        await blanketSwitch.waitForDisplayed();
-        await blanketSwitch.click();
-        const blanketSwitchCheckbox = await $(page.blanketSwitchCheckbox);
-        await expect(blanketSwitchCheckbox).toBeChecked();
-    });
-});
+    await browser.url('/');
+    await page.prepareOrder();
 
-describe('Ordering two ice creams', () => {  
+    const phoneNumber = helper.getPhoneNumber("+1");
+    await page.submitPhoneNumber(phoneNumber);
+
+    await page.setBlanketSwitch(true);
+
+    const blanketSwitchCheckbox = await $(page.blanketSwitchCheckbox);
+    await expect(blanketSwitchCheckbox).toBeChecked();
+    });
+
     it('should order two ice creams', async () => {
-        const iceCreamPlusButton = await $(page.iceCreamPlusButton);
-        await iceCreamPlusButton.waitForDisplayed();
-        await iceCreamPlusButton.click();
-        await iceCreamPlusButton.click();
-        const iceCreamQuantity = await $(page.iceCreamQuantity);
-        const quantityText = await iceCreamQuantity.getText();
-        await expect(quantityText).toBe('2');
-    });
-});
+    await browser.url('/');
+    await page.prepareOrder();
 
-describe('Car search modal appears', () => {  
+    const phoneNumber = helper.getPhoneNumber("+1");
+    await page.submitPhoneNumber(phoneNumber);
+
+    await page.setBlanketSwitch(false);
+
+    const blanketSwitchCheckbox = await $(page.blanketSwitchCheckbox);
+    await expect(blanketSwitchCheckbox).not.toBeChecked();
+
+    const iceCreamPlusButton = await $(page.iceCreamPlusButton);
+    await iceCreamPlusButton.waitForDisplayed();
+    await iceCreamPlusButton.click();
+    await iceCreamPlusButton.click();
+
+    const iceCreamQuantity = await $(page.iceCreamQuantity);
+    const quantityText = await iceCreamQuantity.getText();
+    await expect(quantityText).toBe('2');
+    });
+
     it('should display the car search modal', async () => {
+        await browser.url('/');
+        await page.prepareOrder();
+
+        const phoneNumber = helper.getPhoneNumber("+1");
+        await page.submitPhoneNumber(phoneNumber);
+
+        await page.addCreditCard();
+
+        await page.addOrderRequirements();
+
         const orderButton = await $(page.orderButton);
         await orderButton.waitForDisplayed();
         await orderButton.click();
@@ -103,18 +109,29 @@ describe('Car search modal appears', () => {
         const carSearchText = await carSearchTitle.getText();
         await expect(carSearchText).toBe('Car search');
     });
-});
 
-
-describe('Driver arrival information appears', () => {  
     it('should display the driver arrival information', async () => {
+        await browser.url('/');
+        await page.prepareOrder();
+
+        const phoneNumber = helper.getPhoneNumber("+1");
+        await page.submitPhoneNumber(phoneNumber);
+
+        await page.addCreditCard();
+
+        await page.addOrderRequirements();
+
+        const orderButton = await $(page.orderButton);
+        await orderButton.waitForDisplayed();
+        await orderButton.click();
+
         const driverArrivalInfo = await $(page.driverArrivalInfo);
         await expect(driverArrivalInfo).toHaveTextContaining(
             'The driver will arrive in',
             { wait: 60000 }
         );
     });
-});
 
+});
 
 
